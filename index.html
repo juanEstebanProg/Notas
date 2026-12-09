@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis notas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f3f1ec;--ink:#1c1c1c;--soft:#5b5b5b;--bar:#1f2937}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--bar);color:#fff;display:flex;align-items:center;gap:8px;padding:12px 14px}
+header h1{flex:1;font-size:1.15rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;color:inherit;font-size:1.4rem;width:42px;height:42px;border-radius:50%;cursor:pointer}
+.ib:active{background:rgba(255,255,255,.2)}
+main{padding:14px;max-width:640px;margin:0 auto 90px}
+.card{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:16px;margin-bottom:12px;color:var(--ink);cursor:pointer;font:inherit}
+.card h2{font-size:1.1rem}
+.card .row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}
+.card .big{font-size:2rem;font-weight:800;line-height:1}
+.card small{font-size:.8rem;opacity:.75}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--bar);color:#fff;font-size:2rem;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+.empty{text-align:center;color:var(--soft);margin-top:60px;line-height:1.5}
+.sheet{border-radius:14px;overflow:hidden;border:1px solid rgba(0,0,0,.25)}
+.sheet .title{padding:12px 14px;font-weight:700;font-size:1.1rem}
+.hs{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%}
+table.t td,table.t th{border:1px solid rgba(0,0,0,.35);padding:8px;text-align:center;min-width:84px;font-weight:400}
+table.t th.r,table.t td.r{text-align:left;font-weight:700;min-width:0;white-space:nowrap}
+table.t input{width:70px;border:1px solid rgba(0,0,0,.3);border-radius:6px;padding:6px;font:inherit;background:rgba(255,255,255,.85);color:var(--ink);text-align:center}
+table.t td.def{min-width:96px;background:rgba(255,255,255,.55);font-weight:800;font-size:1.6rem;vertical-align:middle}
+table.t td.def small{display:block;font-size:.75rem;font-weight:600}
+.cust{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.9rem}
+.cust input{width:46px;height:36px;border:0;padding:0;background:none}
+.grid{display:grid;grid-template-columns:1fr 62px 72px 62px;gap:1px;background:rgba(0,0,0,.25)}
+.grid.edit{grid-template-columns:1fr 70px 44px}
+.grid>div{padding:10px 8px;display:flex;align-items:center;justify-content:flex-end;min-height:44px}
+.grid>div:first-child,.grid .l{justify-content:flex-start}
+.grid .h{font-weight:700;font-size:.85rem}
+.grid input{width:100%;border:1px solid rgba(0,0,0,.3);border-radius:8px;padding:8px;font:inherit;background:rgba(255,255,255,.85);color:var(--ink);text-align:right}
+.grid input.t{text-align:left}
+.grid .del{background:none;border:0;font-size:1.2rem;cursor:pointer}
+.total{display:flex;justify-content:space-between;align-items:center;padding:14px;font-weight:700;border-top:1px solid rgba(0,0,0,.25)}
+.total .n{font-size:1.6rem}
+.tools{margin-top:14px}
+.tools label{display:block;font-size:.85rem;color:var(--soft);margin:12px 0 6px}
+.tools input.nm{width:100%;padding:12px;border:1px solid #bbb;border-radius:10px;font:inherit}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw button.on{border-color:var(--ink)}
+.btn{display:block;width:100%;padding:13px;border-radius:10px;border:0;font:inherit;font-weight:700;margin-top:12px;cursor:pointer}
+.btn.p{background:var(--bar);color:#fff}
+.btn.s{background:#e4e1da;color:var(--ink)}
+.btn.d{background:none;color:#b00020}
+.sum{margin-top:12px;padding:10px 12px;border-radius:10px;font-weight:700;background:#fde8e8;color:#9b1c1c}
+.sum.ok{background:#dcf5e1;color:#14532d}
+.err{margin-top:10px;color:#9b1c1c;font-weight:600}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="app"></main>
+<button class="fab" id="fab" aria-label="Nueva materia">+</button>
+
+<script>
+const COLORS=['#FFEB3B','#FFD54F','#FFA95C','#FF8A80','#F48FB1','#D96BC8','#B8A4F0','#9FA8DA','#5BC8F0','#4DD0E1','#80CBC4','#8FD97B','#C5E1A5','#DCE775','#BCAAA4','#B0BEC5'];
+const KEY='notas_v1';
+let S=[];try{S=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+let view=null,draft=null,err='';
+const $=s=>document.querySelector(s);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const fmt=n=>(Math.round(n*1000)/1000).toString().replace('.',',');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const acc=s=>s.evals.reduce((a,e)=>a+(e.g||0)*e.p/100,0);
+const done=s=>s.evals.reduce((a,e)=>a+(e.g!=null?e.p:0),0);
+const sumP=ev=>ev.reduce((a,e)=>a+(num(e.p)||0),0);
+
+function render(){
+  const app=$('#app'),hd=$('#hd'),fab=$('#fab');
+  if(view===null){
+    hd.innerHTML='<h1>Mis notas</h1>';
+    fab.style.display='block';
+    app.innerHTML=S.length?S.map(s=>`<button class="card" style="background:${s.color}" data-open="${s.id}">
+      <h2>${esc(s.name)}</h2><div class="row"><div><small>Nota acumulada</small><div class="big">${fmt(acc(s))}</div></div>
+      <small>${fmt(done(s))}% evaluado</small></div></button>`).join(''):
+      '<p class="empty">Aún no tienes materias.<br>Toca + para crear la primera.</p>';
+    return;
+  }
+  fab.style.display='none';
+  if(draft){renderEdit();return}
+  const s=S.find(x=>x.id===view);
+  hd.innerHTML=`<button class="ib" data-act="back" aria-label="Volver">←</button><h1>${esc(s.name)}</h1><button class="ib" data-act="edit" aria-label="Editar">✏️</button>`;
+  app.innerHTML=`<div class="sheet" style="background:${s.color}"><div class="title">${esc(s.name)}</div>
+    <div class="hs"><table class="t"><tr><th class="r">Evaluación</th>${s.evals.map(e=>`<th>${esc(e.n)}</th>`).join('')}<td class="def" rowspan="4"><small>Definitiva</small>${fmt(acc(s))}</td></tr>
+    <tr><td class="r">Porcentaje</td>${s.evals.map(e=>`<td>${fmt(e.p/100)}</td>`).join('')}</tr>
+    <tr><td class="r">Nota</td>${s.evals.map((e,i)=>`<td><input inputmode="decimal" data-g="${i}" value="${e.g==null?'':fmt(e.g)}" placeholder="–" aria-label="Nota de ${esc(e.n)}"></td>`).join('')}</tr>
+    <tr><td class="r">Aporte</td>${s.evals.map(e=>`<td>${e.g==null?'–':fmt(e.g*e.p/100)}</td>`).join('')}</tr></table></div></div>
+    <p class="empty" style="margin-top:14px;font-size:.85rem">Escribe tus notas (0 a 5) en la columna Nota.<br>Toca ✏️ para cambiar evaluaciones y porcentajes.</p>`;
+}
+
+function renderEdit(){
+  $('#hd').innerHTML=`<button class="ib" data-act="cancel" aria-label="Cancelar">✕</button><h1>${draft.isNew?'Nueva materia':'Editar materia'}</h1><button class="ib" data-act="save" aria-label="Guardar">✓</button>`;
+  $('#app').innerHTML=`<div class="sheet" style="background:${draft.color}"><div class="title">${esc(draft.name)||'Materia'}</div>
+    <div class="grid edit"><div class="h">Evaluación</div><div class="h">%</div><div></div>
+    ${draft.evals.map((e,i)=>`<div class="l"><input class="t" data-n="${i}" value="${esc(e.n)}" placeholder="Parcial 1" aria-label="Nombre"></div>
+      <div><input inputmode="decimal" data-p="${i}" value="${esc(e.p)}" placeholder="25" aria-label="Porcentaje"></div>
+      <div><button class="del" data-del="${i}" aria-label="Quitar">🗑️</button></div>`).join('')}</div></div>
+    <div class="tools">
+      <button class="btn s" data-act="add">+ Añadir evaluación</button>
+      <div class="sum" id="sum"></div>
+      <div class="err" id="err">${esc(err)}</div>
+      <label for="nm">Nombre de la materia</label><input class="nm" id="nm" value="${esc(draft.name)}" placeholder="Ej: Cálculo">
+      <label>Color</label><div class="sw">${COLORS.map(c=>`<button data-c="${c}" class="${c===draft.color?'on':''}" style="background:${c}" aria-label="Color"></button>`).join('')}</div>
+      <label class="cust">Otro color <input type="color" id="cc" value="${/^#[0-9a-f]{6}$/i.test(draft.color)?draft.color:'#ffffff'}"></label>
+      <button class="btn p" data-act="save">Guardar materia</button>
+      ${draft.isNew?'':'<button class="btn d" data-act="delsub">Eliminar materia</button>'}
+    </div>`;
+  updSum();
+}
+function updSum(){
+  const t=sumP(draft.evals),ok=Math.abs(t-100)<0.001,el=$('#sum');
+  if(!el)return;el.className='sum'+(ok?' ok':'');
+  el.textContent=ok?'Los porcentajes suman 100% ✓':`Los porcentajes suman ${fmt(t)}% (faltan ${fmt(100-t)}%)`;
+}
+function trySave(){
+  const nm=draft.name.trim();
+  if(!nm){err='Escribe el nombre de la materia.';return renderEdit()}
+  if(!draft.evals.length){err='Añade al menos una evaluación.';return renderEdit()}
+  for(const e of draft.evals){if(!e.n.trim()||!(num(e.p)>0)){err='Cada evaluación necesita nombre y un porcentaje mayor a 0.';return renderEdit()}}
+  const t=sumP(draft.evals);
+  if(Math.abs(t-100)>0.001){err=`Los porcentajes suman ${fmt(t)}%, deben sumar 100%.`;return renderEdit()}
+  const old=draft.isNew?null:S.find(x=>x.id===draft.id);
+  const evals=draft.evals.map((e,i)=>({n:e.n.trim(),p:num(e.p),g:e.g!=null?e.g:null}));
+  const s={id:draft.id,name:nm,color:draft.color,evals};
+  if(old)S[S.indexOf(old)]=s;else S.push(s);
+  save();draft=null;err='';view=null;render();
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.open){view=d.open;render()}
+  else if(t.id==='fab'){draft={id:'m'+Date.now(),isNew:true,name:'',color:COLORS[S.length%COLORS.length],evals:[{n:'',p:'',g:null}]};view='new';err='';render()}
+  else if(d.act==='back'){view=null;render()}
+  else if(d.act==='edit'){const s=S.find(x=>x.id===view);draft={id:s.id,name:s.name,color:s.color,evals:s.evals.map(e=>({n:e.n,p:String(e.p).replace('.',','),g:e.g}))};err='';render()}
+  else if(d.act==='cancel'){draft=null;err='';view=S.some(x=>x.id===view)?view:null;render()}
+  else if(d.act==='save')trySave();
+  else if(d.act==='add'){draft.evals.push({n:'',p:'',g:null});renderEdit()}
+  else if(d.act==='delsub'){if(confirm('¿Eliminar esta materia y todas sus notas?')){S=S.filter(x=>x.id!==draft.id);save();draft=null;view=null;render()}}
+  else if(d.del!==undefined){draft.evals.splice(+d.del,1);renderEdit()}
+  else if(d.c){draft.color=d.c;renderEdit()}
+});
+document.addEventListener('input',ev=>{
+  const e=ev.target,d=e.dataset;if(!draft)return;
+  if(d.n!==undefined)draft.evals[d.n].n=e.value;
+  else if(d.p!==undefined){draft.evals[d.p].p=e.value;updSum()}
+  else if(e.id==='cc'){draft.color=e.value;const t=document.querySelector('.sheet');if(t)t.style.background=e.value}
+  else if(e.id==='nm'){draft.name=e.value;const t=document.querySelector('.sheet .title');if(t)t.textContent=e.value||'Materia'}
+});
+document.addEventListener('change',ev=>{
+  const e=ev.target;if(e.dataset.g===undefined||draft)return;
+  const s=S.find(x=>x.id===view);let v=num(e.value);
+  if(v!=null)v=Math.min(5,Math.max(0,v));
+  s.evals[e.dataset.g].g=v;save();render();
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
